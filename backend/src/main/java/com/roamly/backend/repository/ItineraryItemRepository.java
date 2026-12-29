@@ -9,4 +9,6 @@ public interface ItineraryItemRepository
         extends JpaRepository<ItineraryItem, Long> {
 
     List<ItineraryItem> findByTripIdOrderByStartTimeAsc(Long tripId);
+
+    List<ItineraryItem> findByTripId(Long tripId);
 }

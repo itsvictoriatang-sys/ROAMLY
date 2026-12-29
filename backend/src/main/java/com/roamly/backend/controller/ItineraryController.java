@@ -1,9 +1,11 @@
 package com.roamly.backend.controller;
 
 import com.roamly.backend.dto.CreateItineraryItemRequest;
+import com.roamly.backend.dto.UpdateItineraryItemRequest;
 import com.roamly.backend.dto.ItineraryItemResponse;
 import com.roamly.backend.entity.ItineraryItem;
 import com.roamly.backend.service.ItineraryService;
+import com.roamly.backend.service.ItineraryQueryService;
 
 import jakarta.validation.Valid;
 
@@ -19,12 +21,19 @@ import java.util.List;
 public class ItineraryController {
 
     private final ItineraryService itineraryService;
+    private final ItineraryQueryService itineraryQueryService;
 
     public ItineraryController(
-            ItineraryService itineraryService) {
+            ItineraryService itineraryService,
+            ItineraryQueryService itineraryQueryService) {
 
         this.itineraryService = itineraryService;
+        this.itineraryQueryService = itineraryQueryService;
     }
+
+    // =========================
+    // CREATE
+    // =========================
 
     @PostMapping
     public ResponseEntity<ItineraryItemResponse> createItem(
@@ -45,6 +54,10 @@ public class ItineraryController {
                 .body(ItineraryItemResponse.from(item));
     }
 
+    // =========================
+    // READ
+    // =========================
+
     @GetMapping
     public ResponseEntity<List<ItineraryItemResponse>> getItems(
             @PathVariable Long tripId,
@@ -53,14 +66,56 @@ public class ItineraryController {
         String requesterEmail = authentication.getName();
 
         List<ItineraryItemResponse> items =
-                itineraryService.getItems(
+                itineraryQueryService.getItems(
                         tripId,
                         requesterEmail
-                )
-                .stream()
-                .map(ItineraryItemResponse::from)
-                .toList();
+                );
 
         return ResponseEntity.ok(items);
+    }
+
+    // =========================
+    // UPDATE
+    // =========================
+
+    @PutMapping("/{itemId}")
+    public ResponseEntity<ItineraryItemResponse> updateItem(
+            @PathVariable Long tripId,
+            @PathVariable Long itemId,
+            @Valid @RequestBody UpdateItineraryItemRequest request,
+            Authentication authentication) {
+
+        String requesterEmail = authentication.getName();
+
+        ItineraryItem item = itineraryService.updateItem(
+                tripId,
+                itemId,
+                request,
+                requesterEmail
+        );
+
+        return ResponseEntity.ok(
+                ItineraryItemResponse.from(item));
+    }
+
+    // =========================
+    // DELETE
+    // =========================
+
+    @DeleteMapping("/{itemId}")
+    public ResponseEntity<Void> deleteItem(
+            @PathVariable Long tripId,
+            @PathVariable Long itemId,
+            Authentication authentication) {
+
+        String requesterEmail = authentication.getName();
+
+        itineraryService.deleteItem(
+                tripId,
+                itemId,
+                requesterEmail
+        );
+
+        return ResponseEntity.noContent().build();
     }
 }

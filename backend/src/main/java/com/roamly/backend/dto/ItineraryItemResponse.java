@@ -5,11 +5,14 @@ import com.roamly.backend.entity.ItineraryItemType;
 import lombok.Builder;
 import lombok.Getter;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Getter
 @Builder
-public class ItineraryItemResponse {
+public class ItineraryItemResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private Long id;
     private Long tripId;
@@ -21,6 +24,7 @@ public class ItineraryItemResponse {
     private String notes;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long version;
 
     public static ItineraryItemResponse from(
             ItineraryItem item) {
@@ -36,6 +40,7 @@ public class ItineraryItemResponse {
                 .notes(item.getNotes())
                 .createdAt(item.getCreatedAt())
                 .updatedAt(item.getUpdatedAt())
+                .version(item.getVersion())
                 .build();
     }
 }
